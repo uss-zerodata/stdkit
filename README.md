@@ -1,6 +1,6 @@
 # Tool standard
 
-Version 1.2.3
+Version 1.2.4
 
 This folder is the common specification for Python command line tools: their
 architecture, the interfaces between them, the way they are built and the
@@ -117,3 +117,4 @@ change is then a find-and-replace in this folder.
 | 1.2.1   | 2026-12-11 | `stdkit` 0.2.0: `stdkit.api.serve` takes `access_log`, so a server can keep the addresses of its clients out of the log. No rule changed. |
 | 1.2.2   | 2026-12-11 | `stdkit` 0.2.1: `config show` hides secrets in nested tables too, a config file that holds such a secret is written with mode 600 (`CFG-42`), and a request header with a byte outside UTF-8 no longer stops the origin check with an error. No rule changed. |
 | 1.2.3   | 2026-12-29 | `stdkit` 0.2.2: `stdkit.testing` gives each test consoles without colour (`plain_consoles`). Started on a terminal, captured output held escape codes. New landmine. No rule changed. |
+| 1.2.4   | 2026-12-29 | `stdkit` 0.3.0: `stdkit.console.ask_hidden` (a value the screen does not show) and `choose` (one item of a numbered list), both with the behaviour of `confirm` on a pipe (`CLI-51`). No rule changed; `CLI-51` names them. |

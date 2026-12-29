@@ -1,6 +1,6 @@
 [project]
 name = "stdkit"
-version = "0.2.2"
+version = "0.3.0"
 description = "The parts that every Python tool of the tool standard shares"
 readme = "README.md"
 requires-python = ">=3.13"

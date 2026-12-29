@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from rich.table import Table
 
 from stdkit import console
@@ -73,3 +74,73 @@ def test_status_on_a_pipe_prints_nothing(capsys):
     with console.status("Pushing"):
         pass
     assert capsys.readouterr().err == ""
+
+
+def question_app():
+    from stdkit.cli import root_app
+
+    app = root_app("demo", help="A demo.")
+
+    @app.command()
+    def token() -> None:
+        value = console.ask_hidden("Value for api_token:", source="as an argument")
+        console.line(f"got {value!r}")
+
+    @app.command()
+    def host() -> None:
+        index = console.choose("Which host?", ["alpha", "beta"], option="HOST")
+        if index is None:
+            console.info("Nothing changed.")
+        else:
+            console.line(["alpha", "beta"][index])
+
+    return app
+
+
+def test_ask_hidden_reads_the_answer_and_keeps_it_off_stderr():
+    from stdkit.testing import invoke
+
+    result = invoke(question_app(), "token", input="s3cret\n", terminal=True)
+    assert result.exit_code == 0
+    assert result.stdout == "got 's3cret'\n"
+    assert "Value for api_token:" in result.stderr and "s3cret" not in result.stderr
+
+
+def test_ask_hidden_with_no_terminal_names_the_other_way():
+    from stdkit.testing import invoke
+
+    result = invoke(question_app(), "token", input="s3cret\n")
+    assert result.exit_code == 2
+    assert "as an argument" in result.stderr and "got" not in result.stdout
+
+
+def test_choose_returns_the_item_and_lists_the_options_on_stderr():
+    from stdkit.testing import invoke
+
+    result = invoke(question_app(), "host", input="2\n", terminal=True)
+    assert result.exit_code == 0 and result.stdout == "beta\n"
+    assert "1) alpha" in result.stderr and "2) beta" in result.stderr
+
+
+def test_choose_with_no_answer_changes_nothing():
+    from stdkit.testing import invoke
+
+    result = invoke(question_app(), "host", input="\n", terminal=True)
+    assert result.exit_code == 0 and result.stdout == ""
+    assert "Nothing changed." in result.stderr
+
+
+@pytest.mark.parametrize("answer", ["3", "0", "x", "-1"])
+def test_choose_refuses_an_answer_outside_the_list(answer):
+    from stdkit.testing import invoke
+
+    result = invoke(question_app(), "host", input=f"{answer}\n", terminal=True)
+    assert result.exit_code == 2
+    assert f"{answer} is not one of 1-2" in result.stderr
+
+
+def test_choose_with_no_terminal_names_the_argument():
+    from stdkit.testing import invoke
+
+    result = invoke(question_app(), "host", input="1\n")
+    assert result.exit_code == 2 and "HOST" in result.stderr

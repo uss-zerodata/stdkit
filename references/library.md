@@ -4,7 +4,7 @@
 needs. It is the implementation of the rules in this folder that would
 otherwise be written again in each project. This file specifies its content.
 It lives in the same repository as the standard, in `stdkit/`. It has version
-0.2.2: the step to `1.0.0` is a decision of the user (`REL-4`).
+0.3.0: the step to `1.0.0` is a decision of the user (`REL-4`).
 
 ## Rules for the library
 
@@ -31,7 +31,7 @@ It lives in the same repository as the standard, in `stdkit/`. It has version
 
 | Module           | Owns                                                             | Rules it implements                                                                |
 | ---------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `stdkit.console` | The two consoles                                                 | `CLI-30` to `CLI-33`, `CLI-36`, `CLI-50`, `CLI-51`, `UI-4`                         |
+| `stdkit.console` | The two consoles and the questions                               | `CLI-30` to `CLI-33`, `CLI-36`, `CLI-50`, `CLI-51`, `UI-4`                         |
 | `stdkit.errors`  | The base error                                                   | `CLI-40`                                                                           |
 | `stdkit.files`   | Atomic writes                                                    | `CFG-32`                                                                           |
 | `stdkit.host`    | The host context and its paths                                   | `CAP-40`, `CAP-41`, `CFG-2`                                                        |
@@ -59,6 +59,12 @@ def line(text: object) -> None    # one line of result on out: no markup, no wra
 def table(rows: Table) -> None    # a table on out; on a pipe it cuts no cell
 def confirm(question: str, *, yes: bool = False, option: str = "--yes") -> bool
     # asks on err, the default is no; `yes` skips it; no terminal: a ToolError, exit 2
+def ask_hidden(question: str, *, source: str) -> str
+    # a value the screen must not show; read from the terminal with echo off;
+    # no terminal: a ToolError, exit 2, whose hint names `source` ("as an argument")
+def choose(question: str, options: Sequence[str], *, option: str) -> int | None
+    # a numbered list on err; the index, or None for no answer (the safe one);
+    # an answer outside the list: exit 2; no terminal: exit 2, the hint names `option`
 def status(text: str) -> ContextManager[None]  # a spinner on a terminal, nothing on a pipe
 ```
 

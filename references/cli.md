@@ -115,7 +115,7 @@
   confirmation, and `--yes` MUST skip the question.
 - **CLI-51** A command MUST NOT wait for input when stdin is not a terminal.
   Where it would ask, it fails with exit code 2 and names the option that gives
-  the answer. `stdkit.console.confirm` implements this and `CLI-50`.
+  the answer. `stdkit.console.confirm`, `ask_hidden` and `choose` implement this and `CLI-50`.
 - **CLI-52** A question that the user answers with no MUST end the command with
   exit code 0 and one line on stderr that states that nothing changed.
 

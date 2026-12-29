@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import getpass
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 
 from rich.console import Console
@@ -52,6 +53,22 @@ def _stdin_is_terminal() -> bool:
     return sys.stdin.isatty()
 
 
+def _refuse_without_terminal(question: str, hint: str) -> None:
+    """A question with no terminal ends the command with exit code 2 (CLI-51)."""
+    if not _stdin_is_terminal():
+        error = ToolError(f"{question} Stdin is no terminal, so nothing was done.")
+        error.exit_code = 2
+        error.hint = hint
+        raise error
+
+
+def _read_line() -> str:
+    try:
+        return sys.stdin.readline()
+    except EOFError:
+        return ""
+
+
 def confirm(question: str, *, yes: bool = False, option: str = "--yes") -> bool:
     """Ask on stderr. The safe answer is the default (UI-2).
 
@@ -60,17 +77,48 @@ def confirm(question: str, *, yes: bool = False, option: str = "--yes") -> bool:
     """
     if yes:
         return True
-    if not _stdin_is_terminal():
-        error = ToolError(f"{question} Stdin is no terminal, so nothing was done.")
-        error.exit_code = 2
-        error.hint = f"Pass {option} to go on."
-        raise error
+    _refuse_without_terminal(question, f"Pass {option} to go on.")
     err.print(f"{question} [y/N] ", markup=False, soft_wrap=True, end="")
-    try:
-        answer = sys.stdin.readline()
-    except EOFError:
-        answer = ""
-    return answer.strip().lower() in ("y", "yes")
+    return _read_line().strip().lower() in ("y", "yes")
+
+
+def ask_hidden(question: str, *, source: str) -> str:
+    """Ask for a value that the screen must not show: a key, a token, a password.
+
+    `source` names the other way to give the value (an argument, stdin), for the hint
+    when stdin is no terminal (CLI-51). On a real terminal the answer is read from the
+    terminal with echo off; `invoke(..., terminal=True)` feeds it through `input`.
+    """
+    _refuse_without_terminal(question, f"Give the value {source}.")
+    err.print(f"{question} ", markup=False, soft_wrap=True, end="")
+    if sys.stdin.isatty():
+        # getpass reads /dev/tty, not stdin: that keeps the value off the screen.
+        return getpass.getpass("", stream=sys.stderr)
+    answer = _read_line().rstrip("\n")
+    err.print()
+    return answer
+
+
+def choose(question: str, options: Sequence[str], *, option: str) -> int | None:
+    """Ask for one item of a numbered list on stderr. Returns its index, None for no answer.
+
+    No answer is the safe one (UI-2): the caller ends the command and says that nothing
+    changed (CLI-52). `option` names the argument that gives the choice without a question
+    (CLI-51). An answer that is no number of the list is an error with exit code 2.
+    """
+    _refuse_without_terminal(question, f"Pass {option} to choose.")
+    err.print(question, markup=False, soft_wrap=True)
+    for number, text in enumerate(options, start=1):
+        err.print(f"  {number}) {text}", markup=False, soft_wrap=True)
+    err.print(f"Number [1-{len(options)}], empty to cancel: ", markup=False, end="")
+    answer = _read_line().strip()
+    if not answer:
+        return None
+    if not answer.isdigit() or not 1 <= int(answer) <= len(options):
+        error = ToolError(f"Choosing failed: {answer} is not one of 1-{len(options)}.")
+        error.exit_code = 2
+        raise error
+    return int(answer) - 1
 
 
 @contextmanager
