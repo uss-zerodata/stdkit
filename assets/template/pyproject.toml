@@ -1,0 +1,32 @@
+[project]
+name = "__tool__"
+version = "0.1.0"
+description = "__description__"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = ["stdkit>=0.1", "typer>=0.27", "rich>=15", "pydantic>=2"]
+
+[project.scripts]
+__tool__ = "__tool__.cli:app"
+
+[project.entry-points."stdkit.capabilities"]
+__tool__ = "__tool__.cli:app"
+
+[project.entry-points."stdkit.settings"]
+__tool__ = "__tool__.config:Settings"
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.6"]
+
+[build-system]
+requires = ["uv_build"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W", "SIM"]

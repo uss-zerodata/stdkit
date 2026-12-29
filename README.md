@@ -1,0 +1,118 @@
+# Tool standard
+
+Version 1.2.2
+
+This folder is the common specification for Python command line tools: their
+architecture, the interfaces between them, the way they are built and the
+behaviour of their user interfaces. Every tool follows the same one. A person
+or an agent who knows one tool then knows where things are in all of them, and
+a piece of functionality can be used from more than one tool.
+
+The standard describes the target. It does not describe any project. A project
+refers to the standard; the standard does not refer to a project.
+
+## Files
+
+The rules are in `references/`. Read `architecture.md` and `capability.md`
+before any work on a tool. Read the others when the task touches their subject.
+
+The folder is also an agent skill. `SKILL.md` is the entry point for a coding
+agent: it says which files to read for which task, and how to work with the
+standard. It holds no rules. To install the skill, link this folder into the
+skills folder of the agent.
+
+| Folder or file            | Content                                                                 |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `references/`             | The rule files below, and the guides `design.md`, `workflows.md`, `review.md`, `cookbook.md`, `landmines.md`. The guides hold no rules. |
+| `stdkit/`                 | The shared library that `library.md` specifies, as a distribution with its tests. |
+| `assets/template/`        | The project that `scripts/new_tool.py` copies.                          |
+| `scripts/new_tool.py`     | Creates a new tool from the template.                                   |
+| `scripts/check_project.py` | Checks a project against the rules that can be read from its files.    |
+| `scripts/verify_skill.py` | Proves the skill: a new tool plus all of `cookbook.md` passes.          |
+
+| File               | Prefix | Subject                                                       |
+| ------------------ | ------ | ------------------------------------------------------------- |
+| `toolchain.md`     | `TC`   | Tools, libraries, `pyproject.toml`, versions                  |
+| `architecture.md`  | `ARC`  | Layers, package layout, rules for imports                     |
+| `capability.md`    | `CAP`  | The unit of functionality, its contract, how a host mounts it |
+| `cli.md`           | `CLI`  | Commands, options, output streams, errors, exit codes         |
+| `configuration.md` | `CFG`  | Config files, settings models, secrets                        |
+| `interface.md`     | `UI`   | Behaviour and wording that all front ends share               |
+| `tui.md`           | `TUI`  | Terminal interfaces                                           |
+| `api.md`           | `API`  | HTTP APIs, streams, network exposure                          |
+| `web.md`           | `WEB`  | Browser front ends                                            |
+| `models.md`        | `LLM`  | Clients of a language model server                            |
+| `testing.md`       | `TST`  | Tests                                                         |
+| `code.md`          | `COD`  | Code conventions and logging                                  |
+| `documents.md`     | `DOC`  | Project documents                                             |
+| `release.md`       | `REL`  | Version numbers of a tool, GitHub CI, releases                |
+| `library.md`       | `LIB`  | The shared library that implements the common parts           |
+
+## Wording
+
+- **MUST** is a rule. A tool that does not follow it does not conform, and
+  says so (see below).
+- **SHOULD** is the default. A project can decide otherwise when it has a
+  reason, and writes the reason down.
+- There is no "may". What the standard does not state is the decision of the
+  project.
+
+Each rule has an identifier (`CFG-4`). An identifier is never used again for
+another rule. A rule that is removed keeps its identifier and is marked
+"withdrawn".
+
+## How a project refers to the standard
+
+The `AGENTS.md` of a project states the version of the standard that it
+follows, and lists each rule that it does not meet, with the reason:
+
+```markdown
+## Standard
+
+Follows the tool standard 1.2.
+
+| Rule   | State             | Reason                                                               |
+| ------ | ----------------- | -------------------------------------------------------------------- |
+| CFG-2  | not met           | Settings are still dataclasses. Migrate with the next config change. |
+| CLI-35 | decided otherwise | `export` prints the path it wrote, because scripts read it.          |
+```
+
+The state has one of two values:
+
+- **not met** is a debt. The project intends to meet the rule.
+- **decided otherwise** is permanent. The project does not intend to meet the
+  rule, and the reason says why. For a MUST rule this states that the project
+  does not conform at that point, and that this is deliberate.
+
+A rule that cannot apply is not listed. A tool without a browser front end does
+not list the `WEB` rules. A rule that is not in the list is met or does not
+apply. A range of rules is written `REL-20..REL-50`. Where the list and the
+code disagree, the list is wrong and is corrected in the same change.
+
+## Versions of the standard
+
+- The third number changes for a correction of wording.
+- The second number changes for a new SHOULD rule, or a new MUST rule that a
+  conforming tool already meets.
+- The first number changes when a tool that conformed does not conform any
+  more.
+
+When a rule turns out to be wrong, change the standard. Do not work around the
+rule in a project.
+
+## Provisional names
+
+The shared library has the working name `stdkit`. The entry point groups take
+their names from it (`stdkit.capabilities`, `stdkit.routers`,
+`stdkit.settings`). The names can change before the library is published. The
+change is then a find-and-replace in this folder.
+
+## Changes
+
+| Version | Date       | Change                                                                                                                                                               |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.0.0   | 2026-10-13 | First version.                                                                                                                                                       |
+| 1.1.0   | 2026-10-13 | New `release.md`: rules for version numbers and the two GitHub workflows. The CI and release rules moved there from `documents.md` (`DOC-10` to `DOC-22` withdrawn). |
+| 1.2.0   | 2026-11-01 | Rule files moved to `references/`. `stdkit` exists (0.1.0), and its interfaces in `library.md` follow the code. New: `ARC-24`, `CAP-35`, `CAP-36`, `CLI-36`, `CLI-52`, `TC-6`, `TC-42`, `LIB-7`. Changed: `ARC-1` (the start of a front end), `ARC-20` (owner modules are in the core), `ARC-30` (`texts.py`, owner modules), `CLI-3` (`delete`), `CLI-23` (`--force`), `CLI-32` (no fixed width), `CLI-51` (exit code 2), `UI-3` (on the command line), `UI-31` (remove and delete), `UI-33` (lines with no kind), `TST-10` and `TST-24` (they contradicted each other), `TST-12` (seams of a command), `REL-22` (a maker without major tags). Rules that read as permissions are worded as prohibitions. The states of the deviation table are defined. New guides, a project template and two scripts. |
+| 1.2.1   | 2026-12-11 | `stdkit` 0.2.0: `stdkit.api.serve` takes `access_log`, so a server can keep the addresses of its clients out of the log. No rule changed. |
+| 1.2.2   | 2026-12-11 | `stdkit` 0.2.1: `config show` hides secrets in nested tables too, a config file that holds such a secret is written with mode 600 (`CFG-42`), and a request header with a byte outside UTF-8 no longer stops the origin check with an error. No rule changed. |
