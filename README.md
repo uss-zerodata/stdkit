@@ -1,6 +1,6 @@
 # Tool standard
 
-Version 1.2.2
+Version 1.2.3
 
 This folder is the common specification for Python command line tools: their
 architecture, the interfaces between them, the way they are built and the
@@ -116,3 +116,4 @@ change is then a find-and-replace in this folder.
 | 1.2.0   | 2026-11-01 | Rule files moved to `references/`. `stdkit` exists (0.1.0), and its interfaces in `library.md` follow the code. New: `ARC-24`, `CAP-35`, `CAP-36`, `CLI-36`, `CLI-52`, `TC-6`, `TC-42`, `LIB-7`. Changed: `ARC-1` (the start of a front end), `ARC-20` (owner modules are in the core), `ARC-30` (`texts.py`, owner modules), `CLI-3` (`delete`), `CLI-23` (`--force`), `CLI-32` (no fixed width), `CLI-51` (exit code 2), `UI-3` (on the command line), `UI-31` (remove and delete), `UI-33` (lines with no kind), `TST-10` and `TST-24` (they contradicted each other), `TST-12` (seams of a command), `REL-22` (a maker without major tags). Rules that read as permissions are worded as prohibitions. The states of the deviation table are defined. New guides, a project template and two scripts. |
 | 1.2.1   | 2026-12-11 | `stdkit` 0.2.0: `stdkit.api.serve` takes `access_log`, so a server can keep the addresses of its clients out of the log. No rule changed. |
 | 1.2.2   | 2026-12-11 | `stdkit` 0.2.1: `config show` hides secrets in nested tables too, a config file that holds such a secret is written with mode 600 (`CFG-42`), and a request header with a byte outside UTF-8 no longer stops the origin check with an error. No rule changed. |
+| 1.2.3   | 2026-12-29 | `stdkit` 0.2.2: `stdkit.testing` gives each test consoles without colour (`plain_consoles`). Started on a terminal, captured output held escape codes. New landmine. No rule changed. |

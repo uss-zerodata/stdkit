@@ -15,6 +15,7 @@ from unittest import mock
 import pytest
 import typer
 from pydantic import BaseModel
+from rich.console import Console
 from typer.testing import CliRunner
 
 from . import console
@@ -38,6 +39,19 @@ def isolated_home(
     for variable in ("XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"):
         monkeypatch.setenv(variable, str(home / variable.lower()))
     return home
+
+
+@pytest.fixture(autouse=True)
+def plain_consoles(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Consoles without colour and style for each test.
+
+    Rich fixes the colour mode when a Console is made (rich 15). This plugin imports
+    `stdkit.console` before pytest captures output, so a run started on a terminal (a
+    shell, or the Nix builder, whose stdout is a pty) wrote escape codes into the captured
+    text, while the same run on a pipe did not. `NO_COLOR` would not help: it keeps bold.
+    """
+    monkeypatch.setattr(console, "out", Console(highlight=False, color_system=None))
+    monkeypatch.setattr(console, "err", Console(stderr=True, highlight=False, color_system=None))
 
 
 @pytest.fixture

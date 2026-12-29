@@ -4,7 +4,7 @@
 needs. It is the implementation of the rules in this folder that would
 otherwise be written again in each project. This file specifies its content.
 It lives in the same repository as the standard, in `stdkit/`. It has version
-0.2.1: the step to `1.0.0` is a decision of the user (`REL-4`).
+0.2.2: the step to `1.0.0` is a decision of the user (`REL-4`).
 
 ## Rules for the library
 
@@ -231,6 +231,7 @@ active in every project that has `stdkit` installed.
 ```python
 # fixtures
 isolated_home    # autouse: private XDG_* folders, beside tmp_path and not in it
+plain_consoles   # autouse: console.out and console.err without colour or style
 host             # a Host named "testtool", for a test of a library function. A test
                  # of a command uses make_host("<tool>"): `host` has other paths
 

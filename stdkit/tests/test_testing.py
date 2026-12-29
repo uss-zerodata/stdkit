@@ -3,8 +3,10 @@ from __future__ import annotations
 import sys
 
 import pytest
+import typer
 
-from stdkit.testing import FakeModelServer, assert_layers, layer_faults
+from stdkit import console
+from stdkit.testing import FakeModelServer, assert_layers, invoke, layer_faults
 
 
 @pytest.fixture
@@ -59,6 +61,25 @@ def test_cli_with_a_front_end_at_module_level_fails(package):
 def test_tui_with_the_cli_fails(package):
     (package / "tui" / "app.py").write_text("from ..cli import app\n")
     assert layer_faults("pkg")
+
+
+def test_consoles_have_no_colour_in_a_test():
+    # The consoles made at import keep the colour mode of the start; on a terminal
+    # that leaked escape codes into captured output (rich 15).
+    assert console.out.color_system is None
+    assert console.err.color_system is None
+
+
+def test_styled_output_of_a_command_is_plain():
+    app = typer.Typer()
+
+    @app.command()
+    def show() -> None:
+        console.out.print("[bold red]x[/bold red]")
+        console.err.print("[italic]y[/italic]")
+
+    result = invoke(app)
+    assert (result.stdout, result.stderr) == ("x\n", "y\n")
 
 
 def test_fake_model_server_records_calls():

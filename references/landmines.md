@@ -28,6 +28,10 @@ A trap of one project belongs in its `AGENTS.md`.
   and cuts table cells with `…`. Use `console.line` and `console.table` (`CLI-36`)
   (rich 15).
 - **`[` is markup.** See `CLI-33`.
+- **The colour mode is fixed when a `Console` is made.** A console made while stdout is
+  a terminal keeps writing escape codes after stdout is replaced by a buffer: pytest's
+  capture, `CliRunner`. `stdkit.testing` gives each test plain consoles; a test that makes
+  a `Console` of its own passes `color_system=None`. `NO_COLOR` keeps bold (rich 15).
 
 ## Textual
 
