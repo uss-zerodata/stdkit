@@ -159,3 +159,14 @@ def test_stdin_is_terminal_follows_invoke():
 
     assert invoke(app, terminal=True).stdout == "True\n"
     assert invoke(app).stdout == "False\n"
+
+
+def test_line_writes_the_text_exactly(capsys):
+    value = "a:smile:b\tc\rd [red]x"
+    console.line(value)
+    assert capsys.readouterr().out == value + "\n"
+
+
+def test_messages_keep_emoji_codes(capsys):
+    console.error("path /x/:bug:/y")
+    assert capsys.readouterr().err == "error: path /x/:bug:/y\n"

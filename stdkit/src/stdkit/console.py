@@ -18,8 +18,10 @@ from .errors import ToolError
 # the 80 columns that Rich assumes there (rich 15).
 _TABLE_WIDTH = 10_000
 
-out = Console(highlight=False)
-err = Console(stderr=True, highlight=False)
+# emoji=False: Rich turns `:bug:` in a path or a commit subject into an emoji, also with
+# markup=False (rich 15).
+out = Console(highlight=False, emoji=False)
+err = Console(stderr=True, highlight=False, emoji=False)
 
 
 def escape(text: object) -> str:
@@ -45,8 +47,14 @@ def info(message: str) -> None:
 
 
 def line(text: object) -> None:
-    """One line of result on stdout, never wrapped and never read as markup."""
-    out.print(str(text), markup=False, soft_wrap=True)
+    """One line of result on stdout, exactly as given: never wrapped, never read as markup.
+
+    It bypasses Rich's rendering, which expands tabs and drops a carriage return even with
+    markup=False (rich 15): a value that a script reads (a secret, JSON) must arrive whole.
+    """
+    stream = out.file
+    stream.write(f"{text}\n")
+    stream.flush()
 
 
 def stdin_is_terminal() -> bool:

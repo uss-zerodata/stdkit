@@ -50,8 +50,10 @@ def plain_consoles(monkeypatch: pytest.MonkeyPatch) -> None:
     shell, or the Nix builder, whose stdout is a pty) wrote escape codes into the captured
     text, while the same run on a pipe did not. `NO_COLOR` would not help: it keeps bold.
     """
-    monkeypatch.setattr(console, "out", Console(highlight=False, color_system=None))
-    monkeypatch.setattr(console, "err", Console(stderr=True, highlight=False, color_system=None))
+    monkeypatch.setattr(console, "out", Console(highlight=False, emoji=False, color_system=None))
+    monkeypatch.setattr(
+        console, "err", Console(stderr=True, highlight=False, emoji=False, color_system=None)
+    )
 
 
 @pytest.fixture
