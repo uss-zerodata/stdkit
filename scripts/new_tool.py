@@ -25,6 +25,14 @@ STDKIT_GIT = "https://github.com/uss-zerodata/stdkit"
 STDKIT_SUBDIR = "stdkit"
 
 
+def standard_version() -> str:
+    """The version of the standard, from the first `Version` line of README.md."""
+    for line in (SKILL / "README.md").read_text().splitlines():
+        if line.startswith("Version "):
+            return line.split()[1].rsplit(".", 1)[0]  # 1.2.6 -> 1.2, as DOC-2 writes it
+    return "?"
+
+
 def stdkit_version() -> str:
     with (SKILL / "stdkit" / "pyproject.toml").open("rb") as stream:
         return tomllib.load(stream)["project"]["version"]
@@ -76,6 +84,7 @@ def main() -> int:
         "__tool__": args.name,
         "__description__": args.description,
         "__owner__": args.owner or "<owner>",
+        "__standard__": standard_version(),
     }
     for source in sorted(TEMPLATE.rglob("*")):
         relative = str(source.relative_to(TEMPLATE)).replace("__tool__", args.name)

@@ -144,3 +144,18 @@ def test_choose_with_no_terminal_names_the_argument():
 
     result = invoke(question_app(), "host", input="1\n")
     assert result.exit_code == 2 and "HOST" in result.stderr
+
+
+def test_stdin_is_terminal_follows_invoke():
+    import typer
+
+    from stdkit.testing import invoke
+
+    app = typer.Typer()
+
+    @app.command()
+    def ask() -> None:
+        console.line(str(console.stdin_is_terminal()))
+
+    assert invoke(app, terminal=True).stdout == "True\n"
+    assert invoke(app).stdout == "False\n"

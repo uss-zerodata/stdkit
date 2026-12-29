@@ -1,6 +1,6 @@
 # Tool standard
 
-Version 1.2.5
+Version 1.2.6
 
 This folder is the common specification for Python command line tools: their
 architecture, the interfaces between them, the way they are built and the
@@ -122,3 +122,4 @@ The entry point groups take their names from the library (`stdkit.capabilities`,
 | 1.2.3   | 2026-12-29 | `stdkit` 0.2.2: `stdkit.testing` gives each test consoles without colour (`plain_consoles`). Started on a terminal, captured output held escape codes. New landmine. No rule changed. |
 | 1.2.4   | 2026-12-29 | `stdkit` 0.3.0: `stdkit.console.ask_hidden` (a value the screen does not show) and `choose` (one item of a numbered list), both with the behaviour of `confirm` on a pipe (`CLI-51`). No rule changed; `CLI-51` names them. |
 | 1.2.5   | 2026-12-29 | The standard and `stdkit` have their own repository; the skill is named `stdkit`. `scripts/new_tool.py` refers to `stdkit` by git and tag by default (`--stdkit-local` for the copy), and the template asks for `stdkit>=0.3`. No rule changed. |
+| 1.2.6   | 2026-12-29 | `stdkit` 0.4.0: `stdkit.console.stdin_is_terminal()`, the public check that a command which asks on its own uses (`invoke(terminal=True)` drives it). The template names the version of the standard it was made with. No rule changed. |

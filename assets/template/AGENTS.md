@@ -6,7 +6,7 @@
 
 ## Standard
 
-Follows the tool standard 1.2.
+Follows the tool standard __standard__.
 
 | Rule | State | Reason |
 | ---- | ----- | ------ |

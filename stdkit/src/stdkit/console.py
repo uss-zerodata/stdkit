@@ -49,13 +49,20 @@ def line(text: object) -> None:
     out.print(str(text), markup=False, soft_wrap=True)
 
 
-def _stdin_is_terminal() -> bool:
+def stdin_is_terminal() -> bool:
+    """Whether a question can be asked. A command that asks on its own (not through
+    confirm, ask_hidden or choose) checks this, so that `invoke(..., terminal=True)` drives it.
+    """
+    return _stdin_is_terminal()
+
+
+def _stdin_is_terminal() -> bool:  # kept: tools of stdkit < 0.4 call it
     return sys.stdin.isatty()
 
 
 def _refuse_without_terminal(question: str, hint: str) -> None:
     """A question with no terminal ends the command with exit code 2 (CLI-51)."""
-    if not _stdin_is_terminal():
+    if not stdin_is_terminal():
         error = ToolError(f"{question} Stdin is no terminal, so nothing was done.")
         error.exit_code = 2
         error.hint = hint

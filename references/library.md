@@ -4,7 +4,7 @@
 needs. It is the implementation of the rules in this folder that would
 otherwise be written again in each project. This file specifies its content.
 It lives in the same repository as the standard, in `stdkit/`. It has version
-0.3.0: the step to `1.0.0` is a decision of the user (`REL-4`).
+0.4.0: the step to `1.0.0` is a decision of the user (`REL-4`).
 
 ## Rules for the library
 
@@ -65,6 +65,7 @@ def ask_hidden(question: str, *, source: str) -> str
 def choose(question: str, options: Sequence[str], *, option: str) -> int | None
     # a numbered list on err; the index, or None for no answer (the safe one);
     # an answer outside the list: exit 2; no terminal: exit 2, the hint names `option`
+def stdin_is_terminal() -> bool   # whether a question can be asked; invoke(terminal=True) sets it
 def status(text: str) -> ContextManager[None]  # a spinner on a terminal, nothing on a pipe
 ```
 
