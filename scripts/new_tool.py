@@ -3,8 +3,9 @@
 
     uv run --no-project --python 3.13 scripts/new_tool.py NAME --description "..." --dest DIR
 
-The default source of stdkit is the copy in this skill: good for local work, not for CI.
-For CI, name a repository with --stdkit-git, and --stdkit-subdir when stdkit is in a folder.
+The default source of stdkit is its repository, at the tag of the stdkit version in this
+checkout (TC-42). --stdkit-local uses the copy in this checkout instead: for work on stdkit
+itself, not for CI.
 What the choices leave open is written into the table of deviations of AGENTS.md.
 """
 
@@ -13,20 +14,29 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
 TEMPLATE = SKILL / "assets" / "template"
 NAME = re.compile(r"[a-z][a-z0-9_]*")
 MAX_DESCRIPTION = 88  # it must fit one line of texts.py (TC-30)
+STDKIT_GIT = "https://github.com/uss-zerodata/stdkit"
+STDKIT_SUBDIR = "stdkit"
+
+
+def stdkit_version() -> str:
+    with (SKILL / "stdkit" / "pyproject.toml").open("rb") as stream:
+        return tomllib.load(stream)["project"]["version"]
 
 
 def stdkit_source(args: argparse.Namespace) -> str:
-    if args.stdkit_git:
-        subdir = f', subdirectory = "{args.stdkit_subdir}"' if args.stdkit_subdir else ""
-        return f'stdkit = {{ git = "{args.stdkit_git}"{subdir} }}'
-    # Not editable: an editable install would write __pycache__ into this skill.
-    return f'stdkit = {{ path = "{SKILL / "stdkit"}" }}'
+    if args.stdkit_local:
+        # Not editable: an editable install would write __pycache__ into this skill.
+        return f'stdkit = {{ path = "{SKILL / "stdkit"}" }}'
+    subdir = f', subdirectory = "{args.stdkit_subdir}"' if args.stdkit_subdir else ""
+    tag = f', tag = "v{stdkit_version()}"' if args.stdkit_git == STDKIT_GIT else ""
+    return f'stdkit = {{ git = "{args.stdkit_git}"{subdir}{tag} }}'
 
 
 def main() -> int:
@@ -37,8 +47,15 @@ def main() -> int:
     place.add_argument("--dest", type=Path, default=Path.cwd(), help="the parent folder")
     place.add_argument("--into", type=Path, help="the project folder itself; it can be empty")
     parser.add_argument("--owner", help="the GitHub owner, for the install lines in README.md")
-    parser.add_argument("--stdkit-git", help="git URL of the repository that holds stdkit")
-    parser.add_argument("--stdkit-subdir", help="the folder of stdkit in that repository")
+    parser.add_argument(
+        "--stdkit-git", default=STDKIT_GIT, help="git URL of the repository that holds stdkit"
+    )
+    parser.add_argument(
+        "--stdkit-subdir", default=STDKIT_SUBDIR, help="the folder of stdkit in that repository"
+    )
+    parser.add_argument(
+        "--stdkit-local", action="store_true", help="use the stdkit of this checkout (not for CI)"
+    )
     args = parser.parse_args()
 
     if not NAME.fullmatch(args.name):
@@ -75,9 +92,9 @@ def main() -> int:
         stream.write(f"\n[tool.uv.sources]\n{stdkit_source(args)}\n")
 
     debts = []
-    if not args.stdkit_git:
+    if args.stdkit_local:
         debts.append("| TC-42 | not met | `stdkit` is a local path. CI cannot resolve it. |")
-        print("warning: stdkit is a local path. CI needs --stdkit-git.", file=sys.stderr)
+        print("warning: stdkit is a local path. CI needs its repository.", file=sys.stderr)
     if not args.owner:
         debts.append("| REL-50 | not met | `README.md` has no owner yet. |")
     if debts:

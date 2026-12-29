@@ -85,11 +85,11 @@ version = "0.1.0"
 description = "One line that says what the tool does"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = ["stdkit>=0.1", "typer>=0.27", "rich>=15", "pydantic>=2"]
+dependencies = ["stdkit>=0.3", "typer>=0.27", "rich>=15", "pydantic>=2"]
 
 [project.optional-dependencies]
-tui = ["stdkit[tui]>=0.1"]
-api = ["stdkit[api]>=0.1"]
+tui = ["stdkit[tui]>=0.3"]
+api = ["stdkit[api]>=0.3"]
 
 [project.scripts]
 inventory = "inventory.cli:app"

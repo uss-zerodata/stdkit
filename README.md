@@ -1,6 +1,6 @@
 # Tool standard
 
-Version 1.2.4
+Version 1.2.5
 
 This folder is the common specification for Python command line tools: their
 architecture, the interfaces between them, the way they are built and the
@@ -19,7 +19,8 @@ before any work on a tool. Read the others when the task touches their subject.
 The folder is also an agent skill. `SKILL.md` is the entry point for a coding
 agent: it says which files to read for which task, and how to work with the
 standard. It holds no rules. To install the skill, link this folder into the
-skills folder of the agent.
+skills folder of the agent under the name `stdkit`, or clone the repository there:
+the repository is this folder.
 
 | Folder or file            | Content                                                                 |
 | ------------------------- | ----------------------------------------------------------------------- |
@@ -100,12 +101,14 @@ code disagree, the list is wrong and is corrected in the same change.
 When a rule turns out to be wrong, change the standard. Do not work around the
 rule in a project.
 
-## Provisional names
+## Names and home
 
-The shared library has the working name `stdkit`. The entry point groups take
-their names from it (`stdkit.capabilities`, `stdkit.routers`,
-`stdkit.settings`). The names can change before the library is published. The
-change is then a find-and-replace in this folder.
+The library is `stdkit`, and the skill that holds this standard is the
+`stdkit` skill. Both live in one repository, https://github.com/uss-zerodata/stdkit:
+the standard at its root, the library in `stdkit/`. A tag `v<version>` marks each
+release of the library (`REL-15`); a tool names it in `[tool.uv.sources]` (`TC-42`).
+The entry point groups take their names from the library (`stdkit.capabilities`,
+`stdkit.routers`, `stdkit.settings`).
 
 ## Changes
 
@@ -118,3 +121,4 @@ change is then a find-and-replace in this folder.
 | 1.2.2   | 2026-12-11 | `stdkit` 0.2.1: `config show` hides secrets in nested tables too, a config file that holds such a secret is written with mode 600 (`CFG-42`), and a request header with a byte outside UTF-8 no longer stops the origin check with an error. No rule changed. |
 | 1.2.3   | 2026-12-29 | `stdkit` 0.2.2: `stdkit.testing` gives each test consoles without colour (`plain_consoles`). Started on a terminal, captured output held escape codes. New landmine. No rule changed. |
 | 1.2.4   | 2026-12-29 | `stdkit` 0.3.0: `stdkit.console.ask_hidden` (a value the screen does not show) and `choose` (one item of a numbered list), both with the behaviour of `confirm` on a pipe (`CLI-51`). No rule changed; `CLI-51` names them. |
+| 1.2.5   | 2026-12-29 | The standard and `stdkit` have their own repository; the skill is named `stdkit`. `scripts/new_tool.py` refers to `stdkit` by git and tag by default (`--stdkit-local` for the copy), and the template asks for `stdkit>=0.3`. No rule changed. |

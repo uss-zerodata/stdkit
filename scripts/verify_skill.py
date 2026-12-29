@@ -65,7 +65,8 @@ def main() -> int:
     check = SKILL / "scripts" / "check_project.py"
     run(
         "new tool",
-        [sys.executable, str(script), "inventory", "--description", "A test", "--dest", str(folder)],
+        [sys.executable, str(script), "inventory", "--description", "A test", "--dest", str(folder),
+         "--stdkit-local"],
         SKILL,
     )
     run("template lint", ["uv", "run", "ruff", "check"], project)
@@ -75,13 +76,14 @@ def main() -> int:
     for name in NAMES:  # the order of imports depends on the name
         run(
             f"new tool {name}",
-            [sys.executable, str(script), name, "--description", "A test", "--dest", str(folder)],
+            [sys.executable, str(script), name, "--description", "A test", "--dest", str(folder),
+             "--stdkit-local"],
             SKILL,
         )
         run(f"lint {name}", ["uv", "run", "ruff", "check"], folder / name)
     print(f"== cookbook: {apply_cookbook(project)} blocks")
     pyproject = project / "pyproject.toml"
-    text = pyproject.read_text().replace('"stdkit>=0.1"', '"stdkit[tui,api,models]>=0.1"')
+    text = pyproject.read_text().replace('"stdkit>=0.3"', '"stdkit[tui,api,models]>=0.3"')
     text = text.replace('testpaths = ["tests"]', 'testpaths = ["tests"]\nasyncio_mode = "auto"')
     text = text.replace(
         "[project.entry-points.\"stdkit.settings\"]",

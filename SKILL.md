@@ -1,5 +1,5 @@
 ---
-name: python-standard
+name: stdkit
 description: The owner's personal standard for Python tools, built with uv, Typer, Rich, Textual, FastAPI and pydantic, with the shared library stdkit, a project template and a conformance checker. It covers how to design, build, test, review and release a tool: architecture, capabilities that mount into other tools, CLI, configuration, terminal and browser interfaces, HTTP API, language model clients, version numbers and GitHub CI. Use it before you create, scaffold, plan, extend, restructure, split, merge, debug, review, audit or release any Python CLI, TUI, API or browser front end project, before you add a command, a setting, a key binding or an endpoint to one, and before you write or revise its AGENTS.md. Use it also when the user says "my standard", "my python tools", "my defaults", or asks for a new Python tool or script that should become one, even when they do not name the standard.
 ---
 

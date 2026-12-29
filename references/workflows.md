@@ -33,12 +33,11 @@ Each workflow ends with [Finish a change](#finish-a-change).
      --description "One line" --dest PARENT_FOLDER
    ```
 
-   With a project that has CI, name the repository of `stdkit` (`TC-42`):
-   `--stdkit-git https://github.com/<owner>/<repo> --stdkit-subdir stdkit`, and
-   `--owner <owner>` for the install lines. What you leave out becomes a `not met`
-   row in the table of deviations: without `--stdkit-git` the project refers to the
-   copy of `stdkit` in this skill, which works on this machine and not in CI. Tell
-   the user. Use `--into FOLDER` when the user names the project folder itself.
+   The project refers to `stdkit` in its repository, at the tag of the version in this
+   checkout (`TC-42`). Pass `--owner <owner>` for the install lines. What you leave
+   out becomes a `not met` row in the table of deviations. `--stdkit-local` refers to
+   the copy of `stdkit` in this checkout instead: only for work on stdkit itself, it
+   does not work in CI. Tell the user. Use `--into FOLDER` when the user names the project folder itself.
 3. Run `uv sync`, `uv run ruff check` and `uv run pytest -q`. They pass before you
    change anything.
 4. Replace the example. It shows the pattern; it is not the tool. Find all of it with
@@ -106,7 +105,7 @@ absent goes through an entry point (`CAP-54`).
 ## Add a terminal interface
 
 1. Choose the pattern, and record it under "Decisions" (`design.md`, step 7).
-2. Add the extra: `tui = ["stdkit[tui]>=0.1"]` (`TC-12`).
+2. Add the extra: `tui = ["stdkit[tui]>=0.3"]` (`TC-12`).
 3. Add `[<capability>.keys]` as a nested model of `Settings` (`CFG-50`).
 4. Write `tui/` from the terminal interface example in `cookbook.md`: a subclass of
    `BaseApp`, a `RowList`, work in a thread.
@@ -117,7 +116,7 @@ absent goes through an entry point (`CAP-54`).
 
 ## Add an API or an endpoint
 
-1. Add the extra: `api = ["stdkit[api]>=0.1"]`.
+1. Add the extra: `api = ["stdkit[api]>=0.3"]`.
 2. Write `api/__init__.py` with `router`, and `api/schemas.py` (`API-2`, `API-4`).
 3. Register the router in the group `stdkit.routers` (`CAP-20`).
 4. Add `serve` with `--host` and `--port`, and import `api` inside the function

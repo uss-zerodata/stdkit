@@ -1,6 +1,6 @@
 # The shared library
 
-`stdkit` (working name) is one distribution that holds the parts every tool
+`stdkit` is one distribution that holds the parts every tool
 needs. It is the implementation of the rules in this folder that would
 otherwise be written again in each project. This file specifies its content.
 It lives in the same repository as the standard, in `stdkit/`. It has version
